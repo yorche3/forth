@@ -1,6 +1,28 @@
 include ../src/efficient_sort.forth
 include test.forth
-init-tests
-.( Scaffold: no tests configured ) cr
-test-report
+include efficient-sort-tests.forth
+
+: run-all-tests ( -- )
+    init-tests
+
+    test-quick-sort
+    test-merge-sort
+    test-heap-sort
+    test-red-black-tree-sort
+
+    test-quick-sort-absent
+    test-merge-sort-absent
+    test-heap-sort-absent
+    test-red-black-tree-sort-absent
+
+    test-heap-steps
+
+    test-rb-node-init
+    test-llrb-insert-invariants
+    test-llrb-insert-shapes
+
+    test-report
+;
+
+run-all-tests
 bye
