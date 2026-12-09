@@ -13,6 +13,7 @@ Los módulos de esta fase trabajan sobre **celdas de memoria**: una secuencia es
 | [05](naive_sort/) | [Naive Sort](https://yorche3.github.io/programming_languages/core/algorithms/05_Naive_Sort/) | Selection, Bubble e Insertion Sort ($O(n^2)$) sobre celdas | 78 |
 | [06](data_structures_basics/) | [Data Structures Basics](https://yorche3.github.io/programming_languages/core/algorithms/06_Data_Structures_Basics/) | Node, LinkedList, Stack y Queue sobre celdas enlazadas | 114 |
 | [07](data_structures_advanced/) | [Data Structures Advanced](https://yorche3.github.io/programming_languages/core/algorithms/07_Data_Structures_Advanced/) | TreeNode, BinaryTree, GraphNode y Graph sobre celdas enlazadas | 180 |
+| [08](efficient_sort/) | [Efficient Sort](https://yorche3.github.io/programming_languages/core/algorithms/08_Efficient_Sort/) | Quick, Merge, Heap y árbol rojo-negro (LLRB) sobre celdas | 314 |
 
 ---
 
@@ -36,12 +37,20 @@ algorithms/
 │   │   ├── data-structures-basics-tests.forth
 │   │   └── run-tests.forth      # Punto de entrada
 │   └── README.md
-└── data_structures_advanced/    # 07_Data_Structures_Advanced
+├── data_structures_advanced/    # 07_Data_Structures_Advanced
+│   ├── src/
+│   │   └── data_structures_advanced.forth  # TreeNode, BinaryTree, GraphNode, Graph
+│   ├── test/
+│   │   ├── test.forth           # Framework de testing unitario
+│   │   ├── data-structures-advanced-tests.forth
+│   │   └── run-tests.forth      # Punto de entrada
+│   └── README.md
+└── efficient_sort/              # 08_Efficient_Sort
     ├── src/
-    │   └── data_structures_advanced.forth  # TreeNode, BinaryTree, GraphNode, Graph
+    │   └── efficient_sort.forth  # quick-sort, merge-sort, heap-sort, red-black-tree-sort
     ├── test/
     │   ├── test.forth           # Framework de testing unitario
-    │   ├── data-structures-advanced-tests.forth
+    │   ├── efficient-sort-tests.forth
     │   └── run-tests.forth      # Punto de entrada
     └── README.md
 ```
@@ -59,8 +68,8 @@ algorithms/
 | **Tests** | Runner casero `test.forth`: `init-tests`, `assert-equals`, `test-report` |
 | **Entrada** | `cd test && gforth run-tests.forth` |
 | **Artefactos** | Ninguno: Forth interpretado, sin `.gitignore` de módulo |
-| **Indicador de fallo** | `-1` en las operaciones que devuelven un entero y dirección nula `0` para el enlace ausente (`data_structures_basics`); en `naive_sort` no aplica: no existe representación de array inválido |
-| **Memoria** | `naive_sort` ordena in-place sobre lo recibido; `data_structures_basics` reserva cada celda con `allocate` y no las libera |
+| **Indicador de fallo** | `-1` en las operaciones que devuelven un entero y dirección nula `0` para el enlace ausente (`data_structures_basics`); en `naive_sort` no aplica: no existe representación de array inválido; en `efficient_sort` la dirección `0` es la entrada ausente, distinta de la secuencia vacía presente / `-1` in integer-returning operations and null address `0` for the absent link (`data_structures_basics`); not applicable in `naive_sort`: there is no invalid-array representation; in `efficient_sort` address `0` is absent input, distinct from a present empty sequence |
+| **Memoria** | `naive_sort` y `efficient_sort` ordenan in-place sobre lo recibido (`quick-sort`, `heap-sort`) o reservan su salida (`merge-sort`, `red-black-tree-sort`); `data_structures_basics` y `data_structures_advanced` reservan cada celda con `allocate` y no las liberan |
 
 ---
 
@@ -77,6 +86,10 @@ gforth run-tests.forth
 
 # Data Structures Advanced Tests
 cd data_structures_advanced/test
+gforth run-tests.forth
+
+# Efficient Sort Tests
+cd efficient_sort/test
 gforth run-tests.forth
 ```
 
