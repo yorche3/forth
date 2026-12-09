@@ -16,6 +16,8 @@ include efficient-sort-tests.forth
     test-red-black-tree-sort-absent
 
     test-heap-steps
+    test-sift-down-bounds
+    test-heap-build-edges
 
     test-rb-node-init
     test-llrb-insert-invariants

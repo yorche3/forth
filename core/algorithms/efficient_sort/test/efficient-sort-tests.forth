@@ -9,7 +9,8 @@
 \ Los 11 casos de la tabla se expanden en 14 entradas (la fila de impar/par
 \ aporta 2, «dos elementos» 3 y «un solo elemento y vacía» 2); la fila de
 \ ausencia se prueba aparte. Cada entrada se ejecuta con los cuatro algoritmos.
-\ Grupos: ordenamiento y propiedad, ausencia, heap, nodo y árbol LLRB.
+\ Grupos: ordenamiento y propiedad, ausencia, heap, superficie de prueba, nodo
+\ y árbol LLRB.
 \ Nota: las dependencias se cargan desde run-tests.forth.
 
 \ ============================================================
@@ -57,7 +58,7 @@ create in-tree-counts  5 , 2 , 2 , 1 , 3 , 2 ,
 
 \ Tabla de casos: 4 celdas por entrada (salida, entrada, nombre, longitud)
 : add-case ( out in c-addr u -- )
-    2>r , , 2r> swap , ,
+    2>r swap , , 2r> swap , ,
 ;
 
 create case-table
@@ -87,16 +88,6 @@ create case-table
 \ ============================================================
 
 : assert-true ( flag -- ) -1 assert-equals ;
-
-: seq-len ( seq -- n ) @ ;
-: seq-at  ( seq i -- addr ) 1+ cells + ;
-
-: seq-copy ( seq -- copy )
-    { s }
-    s seq-len 1+ cells allocate throw { c }
-    s c s seq-len 1+ cells move
-    c
-;
 
 : seq= ( a b -- flag )
     { a b }
@@ -216,8 +207,6 @@ variable res
 \ Grupo: heap (heap-build y sift-down como superficie de prueba)
 \ ============================================================
 
-: elt ( arr i -- x ) seq-at @ ;
-
 \ Padre >= hijos en el prefijo de n elementos
 : heap-ok? ( arr n -- flag )
     { arr n }
@@ -272,6 +261,62 @@ variable h-steps
 : test-heap-steps ( -- )
     s" heap-sort" name-u ! name-a !
     case-total 0 ?do i case-at run-heap-case loop
+;
+
+\ ============================================================
+\ Grupo: superficie de prueba (llamadas inválidas y bordes)
+\ ============================================================
+
+\ La especificación exige absent ante una llamada pública inválida, sin mutar.
+: test-sift-down-bounds ( -- )
+    in-unordered seq-copy work !
+    s" sift-down" set-label
+    s"  should return absent for absent input" append-label
+    0 0 0 sift-down 0 assert-equals
+    s" sift-down" set-label
+    s"  should return absent when n is zero" append-label
+    work @ 0 0 sift-down 0 assert-equals
+    s" sift-down" set-label
+    s"  should return absent when n exceeds the length" append-label
+    work @ 7 0 sift-down 0 assert-equals
+    s" sift-down" set-label
+    s"  should return absent for a negative root" append-label
+    work @ 3 -1 sift-down 0 assert-equals
+    s" sift-down" set-label
+    s"  should return absent when root is not less than n" append-label
+    work @ 3 3 sift-down 0 assert-equals
+    s" sift-down" set-label
+    s"  should return absent when root is beyond the sequence" append-label
+    work @ 3 6 sift-down 0 assert-equals
+    s" sift-down" set-label
+    s"  should leave the sequence unchanged after an invalid call" append-label
+    work @ in-unordered seq= assert-true
+    s" sift-down" set-label
+    s"  should return the same sequence for a valid prefix" append-label
+    work @ 3 0 sift-down work @ = assert-true
+    work @ free throw
+;
+
+: test-heap-build-edges ( -- )
+    s" heap-build" set-label
+    s"  should return absent for absent input" append-label
+    0 heap-build 0 assert-equals
+    in-empty seq-copy work !
+    s" heap-build" set-label
+    s"  should return the same empty sequence" append-label
+    work @ heap-build work @ = assert-true
+    s" heap-build" set-label
+    s"  should keep the empty length" append-label
+    work @ seq-len 0 assert-equals
+    work @ free throw
+    in-single seq-copy work !
+    s" heap-build" set-label
+    s"  should return the same singleton sequence" append-label
+    work @ heap-build work @ = assert-true
+    s" heap-build" set-label
+    s"  should keep the singleton length" append-label
+    work @ seq-len 1 assert-equals
+    work @ free throw
 ;
 
 \ ============================================================
